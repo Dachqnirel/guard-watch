@@ -4,3 +4,4 @@ rootProject.name = "guard-watch"
 include(":app")
 include(":fakebrowser")
 include(":faketg")
+include(":fakereddit")

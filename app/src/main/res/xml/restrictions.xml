@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<restrictions xmlns:android="http://schemas.android.com/apk/res/android">
+    <restriction android:key="stores_open" android:restrictionType="bool" android:defaultValue="false"
+        android:title="@string/r_stores" android:description="@string/r_stores_d" />
+    <restriction android:key="locks_paused" android:restrictionType="bool" android:defaultValue="false"
+        android:title="@string/r_locks" android:description="@string/r_locks_d" />
+</restrictions>

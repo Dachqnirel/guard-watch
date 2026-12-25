@@ -48,6 +48,20 @@ final class Guard {
     ));
 
     /** Системные приложения трогаем только если это известный браузер. */
+    // Reddit: официальное приложение и сторонние клиенты
+    private static final Set<String> REDDITS = new HashSet<>(Arrays.asList(
+        "com.reddit.frontpage", "ml.docilealligator.infinityforreddit", "ml.docilealligator.infinityforreddit.plus",
+        "org.quantumbadger.redreader", "com.rubenmayayo.reddit", "com.laurencedawson.reddit_sync",
+        "com.laurencedawson.reddit_sync.pro", "com.laurencedawson.reddit_sync.dev", "free.reddit.news", "reddit.news",
+        "o.o.joey", "me.ccrama.redditslide", "me.edgan.redditslide", "com.andrewshu.android.reddit",
+        "com.andrewshu.android.redditdonation", "com.onelouder.baconreader", "com.onelouder.baconreader.premium",
+        "com.phyora.apps.reddit_now", "com.cosmos.unreddit", "org.cygnusx1.continuum", "com.devgary.ready"
+    ));
+    private static final String[] REDDIT_LINKS = {
+        "https://www.reddit.com/r/all", "https://reddit.com/r/all", "https://old.reddit.com/r/all",
+        "https://redd.it/x", "reddit://reddit/r/all"
+    };
+
     private static final Set<String> SYSTEM_BROWSERS = new HashSet<>(Arrays.asList(
         "com.sec.android.app.sbrowser", "com.sec.android.app.sbrowser.beta",
         "com.android.chrome", "com.chrome.beta", "com.chrome.dev", "com.chrome.canary",
@@ -100,12 +114,19 @@ final class Guard {
         tg.addCategory(Intent.CATEGORY_BROWSABLE);
         for (ResolveInfo r : pm.queryIntentActivities(tg, flags)) out.add(r.activityInfo.packageName);
         for (android.content.pm.ApplicationInfo ai : pm.getInstalledApplications(0)) {
-            if (TELEGRAMS.contains(ai.packageName)) out.add(ai.packageName);
+            if (TELEGRAMS.contains(ai.packageName) || REDDITS.contains(ai.packageName)) out.add(ai.packageName);
+        }
+        // любой клиент Reddit: открывает ссылки reddit.com / redd.it
+        for (String link : REDDIT_LINKS) {
+            Intent r = new Intent(Intent.ACTION_VIEW, Uri.parse(link));
+            r.addCategory(Intent.CATEGORY_BROWSABLE);
+            for (ResolveInfo ri : pm.queryIntentActivities(r, flags)) out.add(ri.activityInfo.packageName);
         }
         Intent b = new Intent(Intent.ACTION_MAIN);
         b.addCategory(Intent.CATEGORY_APP_BROWSER);
         for (ResolveInfo r : pm.queryIntentActivities(b, flags)) out.add(r.activityInfo.packageName);
         out.removeAll(ALLOW);
+        out.removeAll(Locks.STORES); // магазины не скрываются, а замораживаются (Locks)
         out.removeIf(p -> isSystem(pm, p) && !SYSTEM_BROWSERS.contains(p));
         return out;
     }
@@ -136,6 +157,8 @@ final class Guard {
                 log(c, pkg);
             }
         }
+        Locks.applyStores(c);
+        Locks.enforce(c);
         return hidden;
     }
 

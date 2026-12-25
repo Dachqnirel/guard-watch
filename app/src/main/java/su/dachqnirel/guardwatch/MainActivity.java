@@ -67,8 +67,16 @@ public class MainActivity extends Activity {
     private void show (boolean ok, Set<String> now) {
         StringBuilder s = new StringBuilder();
         if (ok) {
-            s.append("✅ Сторож работает.\nЛюбой браузер и любой Telegram, кроме Guard, — из Google Play, F-Droid или файла — скрывается сразу после установки.\n");
+            s.append("✅ Сторож работает.\nЛюбой браузер, Reddit и любой Telegram, кроме Guard, — из Google Play, F-Droid или файла — скрывается сразу после установки.\n");
             if (now != null && !now.isEmpty()) s.append("\nТолько что скрыто: ").append(now).append('\n');
+            boolean open = getSharedPreferences("state", MODE_PRIVATE).getBoolean("storesOpen", false);
+            s.append(open ? "\n🔓 Магазины открыты (OwnDroid).\n"
+                : "\n🛒 Магазины спят. Обновляют приложения сами, когда экран выключен и телефон на зарядке.\n");
+            new Thread(() -> {
+                java.util.List<String> miss = Locks.enforce(getApplicationContext());
+                ui.post(() -> status.append(miss.isEmpty() ? "\n🔒 Ограничения OwnDroid держатся.\n"
+                    : "\n⚠️ Не удаётся включить: " + miss + "\nПроверь, что в OwnDroid включён «Dhizuku server».\n"));
+            }).start();
         } else {
             s.append("⛔ Нет прав.\n\n1. OwnDroid → Настройки → включи «Dhizuku server».\n2. Нажми кнопку ниже и разреши в OwnDroid.\n");
         }

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="r_stores">Магазины открыты</string>
+    <string name="r_stores_d">Разморозить Google Play, RuStore и другие магазины днём</string>
+    <string name="r_locks">Не возвращать ограничения</string>
+    <string name="r_locks_d">Guard Watch перестаёт сам включать ограничения OwnDroid</string>
+</resources>

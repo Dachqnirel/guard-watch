@@ -16,6 +16,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <meta-data android:name="android.content.APP_RESTRICTIONS" android:resource="@xml/restrictions" />
         <service android:name=".WatchService" android:exported="false" />
         <receiver android:name=".BootReceiver" android:exported="true">
             <intent-filter>
